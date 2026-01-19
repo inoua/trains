@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Дневник тренировок</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin:0; background:#f4f4f4; }
+header { background:#111; color:white; padding:12px; text-align:center; font-size:18px; }
+.container { padding:16px; }
+button { padding:10px; margin:4px; font-size:16px; border:none; border-radius:8px; cursor:pointer; }
+button.secondary { background:#444; color:white; }
+button.danger { background:#d9534f; color:white; }
+button.info { background:#5bc0de; color:white; }
+button.success { background:#5cb85c; color:white; }
+.hidden { display:none; }
+input, select, textarea { width:100%; padding:8px; margin-bottom:10px; border-radius:6px; border:1px solid #ccc; }
+label { font-weight:bold; display:block; margin-top:10px; }
+table { width:100%; margin-bottom:10px; border-collapse:collapse; }
+table td, table th { border:1px solid #ccc; padding:6px; text-align:center; }
+ul { padding-left:20px; }
+.exercise-block { margin-bottom:12px; padding:8px; border:1px solid #ccc; border-radius:6px; background:white; display:flex; align-items:center; justify-content:space-between; }
+.selected { background:#d0f0d0 !important; }
+.exercise-block.selected { background: #d0f0d0 !important;}
+
+/* ===== УЖИМАЕМ ПОДХОДЫ В ТЕКУЩЕЙ ТРЕНИРОВКЕ ===== */
+
+#currentWorkoutExerciseList input[type="number"] {
+  width: 60px !important;
+  padding: 4px !important;
+  font-size: 13px !important;
+}
+
+#currentWorkoutExerciseList select {
+  padding: 4px !important;
+  font-size: 13px !important;
+}
+
+#currentWorkoutExerciseList label {
+  font-size: 12px !important;
+  margin: 2px 0 !important;
+}
+
+/* ===== УЖИМАЕМ ПОДХОДЫ В ТЕКУЩЕЙ ТРЕНИРОВКЕ ===== */
+#currentWorkoutExerciseList input[type="number"] {
+  width: 60px !important;
+  padding: 4px !important;
+  font-size: 13px !important;
+}
+
+#currentWorkoutExerciseList select {
+  padding: 4px !important;
+  font-size: 13px !important;
+}
+
+#currentWorkoutExerciseList label {
+  font-size: 12px !important;
+  margin: 2px 0 !important;
+}
+
+/* ===== Карточки подходов — фикс одинаковой ширины ===== */
+#currentWorkoutExerciseList .set-row {
+  display: flex;
+  flex-direction: column;   /* подходы в колонку */
+  align-items: stretch;
+  gap: 6px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 6px;
+  margin-bottom: 8px;
+
+  width: 160px;        /* фикс одинаковой ширины для всех подходов */
+  flex-shrink: 0;      /* не сжимать под содержимое */
+}
+
+/* все элементы внутри подхода растягиваем на ширину блока */
+#currentWorkoutExerciseList .set-row input,
+#currentWorkoutExerciseList .set-row span,
+#currentWorkoutExerciseList .set-row button {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* кнопки внутри упражнений */
+#currentWorkoutExerciseList button {
+  padding: 4px 6px !important;
+  font-size: 12px !important;
+}
+/* ===== Карточки подходов ===== */
+
+#currentWorkoutExerciseList .set-row {
+  display: flex;
+  flex-direction: column;   /* ← ВОТ ЭТО КЛЮЧЕВО */
+  align-items: stretch;
+  gap: 6px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 6px;
+  margin-bottom: 8px;
+}
+
+/* ===== Завершённый подход ===== */
+#currentWorkoutExerciseList .set-row.completed {
+  background: #e8f7ee;
+  border-left: 4px solid #5cb85c;
+  opacity: 0.85;
+}
+
+/* ===== Верхняя панель текущей тренировки ===== */
+
+#workoutTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #111;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+#workoutTimer {
+  font-weight: bold;
+}
+
+#currentExerciseName {
+  font-size: 13px;
+  opacity: 0.9;
+  text-align: right;
+}
+
+/* ===== РЕДАКТИРОВАНИЕ ПРОГРАММЫ: СЕТКА ПОДХОДОВ ===== */
+#programExerciseList .exercise-block {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+#programExerciseList .exercise-block > div:first-child {
+  width: 220px;      /* левая колонка с названием и кнопками */
+  flex-shrink: 0;
+}
+
+#programExerciseList .sets-wrap {
+  flex: 1;            /* центральная область растягивается */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#programExerciseList .set-row {
+  width: 160px;       /* сетка подходов */
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 13px;
+}
+
+
+#programExerciseList .set-row input[type="number"] {
+  width: 60px !important;
+  padding: 4px !important;
+  font-size: 12px !important;
+}
+
+#programExerciseList button {
+  padding: 4px 6px !important;
+  font-size: 12px !important;
+  margin-top: 4px;
+}
+
+/* ===== РЕДАКТИРОВАНИЕ ПРОГРАММЫ: СЕТКА ПОДХОДОВ ===== */
+
+.exercise-block {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.exercise-block > div:first-child {
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.sets-wrap {
+  flex: 1;              /* ← ВАЖНЕЙШАЯ СТРОКА */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.set-row {
+  width: 160px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 13px;
+}
+
+</style>
+</head>
+<body>
+<header>
+  <span id="headerTitle">Главный экран</span>
+</header>
+<div class="container">
+
+<!-- Главный экран -->
+<div id="homeScreen" class="screen">
+  <button onclick="goToStartWorkout()">▶️ Начать тренировку</button>
+  <button class="secondary" onclick="goToExerciseLibrary()">🏋️ Упражнения</button>
+  <button class="secondary" onclick="goToEditPrograms()">📋 Программы</button>
+  <button class="secondary" onclick="goToWorkoutHistory()">📊 Прошедшие тренировки</button>
+</div>
+
+<!-- Экран базы упражнений -->
+<div id="exerciseLibraryScreen" class="screen hidden">
+  <div id="exerciseLibraryList"></div>
+  <button class="secondary" onclick="showAddExerciseFormLibrary()">➕ Добавить упражнение</button>
+  <button class="danger" onclick="cancelExerciseLibrary()">⏹ Назад</button>
+
+  <div id="addExerciseFormLibrary" class="hidden">
+    <label>Название упражнения:</label>
+    <input type="text" id="exerciseLibName">
+    <label>Группа мышц:</label>
+    <select id="exerciseLibMuscle">
+      <option value="Грудные верх">Грудные – верх</option>
+      <option value="Грудные середина">Грудные – середина</option>
+      <option value="Грудные низ">Грудные – низ</option>
+      <option value="Бицепс">Бицепс</option>
+      <option value="Трицепс">Трицепс</option>
+      <option value="Спина толщина">Спина – толщина</option>
+      <option value="Спина ширина">Спина – ширина</option>
+      <option value="Передние дельты">Передние дельты</option>
+      <option value="Средние дельты">Средние дельты</option>
+      <option value="Задние дельты">Задние дельты</option>
+      <option value="Квадрицепс">Квадрицепс</option>
+      <option value="Бицепс бедра">Бицепс бедра</option>
+      <option value="Ягодицы">Ягодицы</option>
+      <option value="Икры">Икры</option>
+      <option value="Предплечья">Предплечья</option>
+      <option value="Брахиалис">Брахиалис</option>
+      <option value="Поясница">Поясница</option>
+    </select>
+    <button onclick="addExerciseToLibrary()">Сохранить</button>
+    <button onclick="hideAddExerciseFormLibrary()">Отмена</button>
+  </div>
+</div>
+
+<!-- Экран Программы -->
+<div id="editProgramScreen" class="screen hidden">
+  <button class="secondary" onclick="showAddProgramForm()">➕ Создать программу</button>
+  <div id="addProgramForm" class="hidden">
+    <label>Название программы:</label>
+    <input type="text" id="newProgramName">
+    <label>Периодизация:</label>
+    <select id="newProgramPeriod">
+      <option value="Легкая неделя">Легкая неделя</option>
+      <option value="Тяжелая неделя">Тяжелая неделя</option>
+    </select>
+    <button onclick="createProgram()">Создать</button>
+    <button onclick="hideAddProgramForm()">Отмена</button>
+  </div>
+  <div id="editProgramList"></div>
+  <button class="danger" onclick="cancelEditPrograms()">⏹ Назад</button>
+</div>
+
+<!-- Экран История тренировок -->
+<div id="workoutHistoryScreen" class="screen hidden">
+  <h3>Прошедшие тренировки</h3>
+
+  <!-- Кнопка входа в режим выбора -->
+  <button id="enterHistorySelectBtn" onclick="enterHistorySelectionMode()">
+    Выбрать
+  </button>
+
+  <!-- Панель действий (появляется в режиме выбора) -->
+  <div id="historyActions" class="hidden" style="margin-bottom:10px;">
+    <button class="danger" onclick="deleteSelectedWorkouts()">🗑 Удалить выбранные</button>
+    <button onclick="exitHistorySelection()">Отмена</button>
+  </div>
+
+  <div id="workoutHistoryList"></div>
+
+  <button class="danger" onclick="goHome()">⏹ Назад</button>
+</div>
+
+<!-- Экран редактирования конкретной программы -->
+<div id="programDetailScreen" class="screen hidden">
+  <h3 id="programDetailTitle"></h3>
+  <div id="programExerciseList"></div>
+  <button class="secondary" onclick="showAddExerciseToProgramFormDetail()">➕ Добавить упражнение</button>
+  <button class="secondary" onclick="saveProgramDetail()">💾 Сохранить изменения</button>
+  <button class="danger" onclick="cancelProgramDetail()">⏹ Назад</button>
+
+  <div id="addExerciseToProgramFormDetail" class="hidden">
+    <label>Выберите упражнение:</label>
+    <select id="exerciseSelectDetail"></select>
+    <label>Отдых после упражнения (сек):</label>
+    <input type="number" id="exerciseRestAfterDetail" value="120">
+    <button onclick="saveExerciseToProgramDetail()">Добавить упражнение</button>
+    <button onclick="hideAddExerciseToProgramFormDetail()">Отмена</button>
+  </div>
+</div>
+
+<!-- Экран выбора программы для тренировки -->
+<div id="startWorkoutScreen" class="screen hidden">
+  <h3>Выберите программу для тренировки</h3>
+  <div id="startWorkoutProgramList"></div>
+  <button class="success" onclick="startWorkout()">Старт</button>
+  <button class="danger" onclick="cancelStartWorkout()">⏹ Назад</button>
+</div>
+
+<!-- Модальное окно редактирования упражнения -->
+<div id="editExerciseModal" class="hidden" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:20px;border:1px solid #333;z-index:1000;border-radius:8px;max-height:80%;overflow:auto;">
+  <h3 id="modalExerciseName"></h3>
+  <div id="modalSetsContainer"></div>
+  <button onclick="addSetToModal()">➕ Добавить подход</button>
+  <button onclick="saveExerciseSets()">Сохранить</button>
+  <button onclick="closeExerciseModal()">Отмена</button>
+</div>
+<div id="modalOverlay" class="hidden" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;"></div>
+
+<div id="currentWorkoutModal" class="hidden"
+     style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+            background:white;padding:12px;border:1px solid #333;z-index:1000;
+            border-radius:8px;max-height:80%;overflow:auto;width:90%;max-width:600px;">
+  <div id="workoutTopBar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <div id="currentExerciseName" style="font-weight:bold;font-size:16px;"></div>
+    <div id="currentWorkoutTimer" style="font-weight:bold;font-size:16px;">⏱ 00:00</div>
+  </div>
+  <div id="currentWorkoutExerciseList"></div>
+  <div style="display:flex; justify-content:space-between; margin-top:12px;">
+    <button id="finishExerciseBtn" class="secondary">Завершить упражнение</button>
+    <button id="addSetBtn" class="secondary">➕ Добавить подход</button>
+    <button id="finishWorkoutBtn" class="danger">Завершить тренировку</button>
+  </div>
+</div>
+
+<!-- Полупрозрачный overlay -->
+<div id="currentWorkoutOverlay" class="hidden"
+     style="position:fixed;top:0;left:0;width:100%;height:100%;
+            background:rgba(0,0,0,0.5);z-index:999;"></div>
+
+<!-- Модальное окно выбора программы -->
+<div id="selectProgramModal" class="hidden" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:20px;border:1px solid #333;z-index:1000;border-radius:8px;max-height:80%;overflow:auto;">
+  <h3>Выберите программу для тренировки</h3>
+  <div id="selectProgramList"></div>
+  <button onclick="startSelectedWorkout()">Старт</button>
+  <button onclick="closeSelectProgramModal()">Отмена</button>
+</div>
+<div id="modalOverlayWorkout" class="hidden" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;"></div>
+
+
+<script src="app.js"></script>
+
+</body>
+</html>
